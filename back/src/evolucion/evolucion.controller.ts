@@ -26,6 +26,7 @@ import { GuardarFirmaEvaluacionDto } from './dto/guardar-firma-evaluacion.dto';
 import { UpdateEvaluacionDiagDto } from './dto/update-evaluacion-diag.dto';
 import { UpdateObservacionDto } from './dto/update-observacion.dto';
 import { UpdatePacienteDemografiaDto } from './dto/update-paciente-demografia.dto';
+import { OdontogramaService } from '../odontograma/odontograma.service';
 import { EvolucionService } from './evolucion.service';
 import { FormatosHcService } from './formatos-hc.service';
 
@@ -34,6 +35,7 @@ export class EvolucionController {
   constructor(
     private readonly evolucionService: EvolucionService,
     private readonly formatosHcService: FormatosHcService,
+    private readonly odontogramaService: OdontogramaService,
   ) {}
 
   @Get('tipos-evaluacion')
@@ -99,6 +101,57 @@ export class EvolucionController {
   @Get('paciente/:documento/anexos')
   listarAnexos(@Param('documento') documento: string) {
     return this.evolucionService.listDocumentoAnexos(documento);
+  }
+
+  @Get('paciente/:documento/odontograma/historial')
+  historialOdontograma(@Param('documento') documento: string) {
+    return this.odontogramaService.listar(documento);
+  }
+
+  @Get('paciente/:documento/odontograma/:id/imagen')
+  imagenOdontograma(
+    @Param('documento') documento: string,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.odontogramaService
+      .getImagen(documento, id)
+      .then(({ fullPath, fileName }) => {
+        const asciiName = fileName.replace(/[^\x20-\x7E]/g, '_').replace(/"/g, '');
+        return new StreamableFile(createReadStream(fullPath), {
+          type: 'image/jpeg',
+          disposition: `inline; filename="${asciiName}"`,
+        });
+      });
+  }
+
+  @Get('paciente/:documento/odontograma')
+  estadoOdontograma(@Param('documento') documento: string) {
+    return this.odontogramaService.getEstado(documento);
+  }
+
+  @Post('paciente/:documento/odontograma')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 8 * 1024 * 1024, fieldSize: 1024 * 1024 },
+    }),
+  )
+  guardarOdontograma(
+    @Param('documento') documento: string,
+    @UploadedFile() file: UploadedFotoFile,
+    @Request() req: ExpressRequest & { user: JwtPayload },
+  ) {
+    const chart = typeof req.body?.chart === 'string' ? req.body.chart : '';
+    const documentoEmpresa =
+      typeof req.body?.documentoEmpresa === 'string'
+        ? req.body.documentoEmpresa
+        : '';
+    return this.odontogramaService.guardar(
+      req.user,
+      documento,
+      documentoEmpresa,
+      file,
+      chart,
+    );
   }
 
   @Get('paciente/:documento/observaciones')

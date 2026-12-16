@@ -33,6 +33,8 @@ src/evolucion/
 - [ ] Por cada endpoint: mismo JSON de respuesta o mapeo documentado en DTO.
 - [ ] Archivos estáticos (formatos HTML/PDF): decidir `ServeStaticModule` vs lectura desde disco en servicio.
 
+Odontograma de la HC: pasos y contrato en [odontograma.md](odontograma.md).
+
 ### 2. Relacionador RIPS
 
 **Referencia Express:** `server/routes/Relacionador_Rips/`, `server/routes/Evolucion/ListasRIPS/`.

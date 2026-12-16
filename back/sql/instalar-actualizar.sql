@@ -35,6 +35,7 @@
   Presupuesto: PresupuestoTratamiento, PresupuestoTipoTarifa,
                PresupuestoTratamientoItems, PresupuestoPrecioVenta,
                PresupuestoProfesionalTratamiento, PresupuestoNro
+  Odontograma: OdontogramaHistorial, OdontogramaFotoVigente
 
   No van aquí (objetos nativos de Ceere; deben existir en la clínica)
   -------------------------------------------------------------------
@@ -42,6 +43,8 @@
   Foto: Entidad.[Foto Entidad]
   Altas agenda: CompromisoVI / CompromisoVII
   Altas HC: Evaluación Entidad, Entidad Observacion, Historia Clinica CAPF Notas Aclaratorias
+  Alta odontograma: [PA Evaluación Entidad Odontograma Insertar]
+                    (tampoco se redefinen Selección ni PA Foto Odontograma Selección)
   Paciente 1888: Entidad1888, sp_Paciente_Guardar, vistas [Cnsta * 1888]
   Relacionador (opcional): [Cnsta Relacionador Usuarios Info]
   Catálogo: Parentesco
@@ -52,6 +55,7 @@
   1. CREATE OR ALTER VIEW dbo.[Lite Cnsta Nombre] en este archivo.
   2. SELECT … FROM dbo.[Lite Cnsta Nombre] WHERE … en el servicio Nest.
   3. Volver a ejecutar este script en SQL Server.
+  4. Anotar el paso en el .md del módulo (docs/). El odontograma está en docs/odontograma.md.
 
   Columnas Lite (ALTER si no existen)
   -----------------------------------
@@ -947,5 +951,65 @@ SELECT LTRIM(RTRIM(p.[Documento Empresa])) AS DocumentoEmpresa,
        LTRIM(RTRIM(p.[Documento Sede])) AS DocumentoSede,
        TRY_CAST(p.[Nro Plan de Tratamiento] AS int) AS Nro
 FROM dbo.[Plan de Tratamiento] AS p;
+GO
+
+-- =============================================================================
+-- Lite Cnsta OdontogramaHistorial
+-- Historial de fotos del odontograma del paciente.
+-- Solo Id Tipo Foto = 2 (Odontograma). El nombre de archivo es el de la
+-- columna, sin ruta.
+-- Usado por: GET historial del odontograma
+--
+-- Nest (OdontogramaService.listar):
+--   SELECT [Id Evaluación Entidad Odontograma],
+--          [Fecha Evaluación Entidad Odontograma],
+--          [Nombre Archivo Evaluación Entidad Odontograma],
+--          [Id Tipo Foto]
+--   FROM dbo.[Lite Cnsta OdontogramaHistorial]
+--   WHERE [Documento Entidad] = @0
+--   ORDER BY [Id Evaluación Entidad Odontograma] DESC
+--
+-- El alta no está aquí: sigue llamando a
+-- dbo.[PA Evaluación Entidad Odontograma Insertar], opción Todos.
+-- =============================================================================
+CREATE OR ALTER VIEW dbo.[Lite Cnsta OdontogramaHistorial]
+AS
+SELECT o.[Id Evaluación Entidad Odontograma],
+       o.[Documento Entidad],
+       o.[Fecha Evaluación Entidad Odontograma],
+       o.[Nombre Archivo Evaluación Entidad Odontograma],
+       o.[Id Tipo Foto]
+FROM dbo.[Evaluación Entidad Odontograma] AS o
+WHERE o.[Id Tipo Foto] = 2;
+GO
+
+-- =============================================================================
+-- Lite Cnsta OdontogramaFotoVigente
+-- Una fila por Documento Entidad: la de mayor Id Evaluación Entidad
+-- Odontograma con Id Tipo Foto = 2. El nombre de archivo es solo el nombre.
+-- Usado por: GET estado vigente del odontograma
+--
+-- Nest (OdontogramaService, foto vigente):
+--   SELECT TOP 1 [Nombre Archivo Evaluación Entidad Odontograma]
+--   FROM dbo.[Lite Cnsta OdontogramaFotoVigente]
+--   WHERE [Documento Entidad] = @0
+-- =============================================================================
+CREATE OR ALTER VIEW dbo.[Lite Cnsta OdontogramaFotoVigente]
+AS
+SELECT o.[Id Evaluación Entidad Odontograma],
+       o.[Documento Entidad],
+       o.[Fecha Evaluación Entidad Odontograma],
+       o.[Nombre Archivo Evaluación Entidad Odontograma],
+       o.[Id Tipo Foto]
+FROM dbo.[Evaluación Entidad Odontograma] AS o
+INNER JOIN (
+  SELECT [Documento Entidad],
+         MAX([Id Evaluación Entidad Odontograma]) AS [Id Evaluación Entidad Odontograma]
+  FROM dbo.[Evaluación Entidad Odontograma]
+  WHERE [Id Tipo Foto] = 2
+  GROUP BY [Documento Entidad]
+) AS vigente
+  ON o.[Id Evaluación Entidad Odontograma] = vigente.[Id Evaluación Entidad Odontograma]
+WHERE o.[Id Tipo Foto] = 2;
 GO
 

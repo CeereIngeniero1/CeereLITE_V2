@@ -29,6 +29,7 @@ import { HcFormatEditor } from '../components/HcFormatEditor';
 import { HcHistorialPrintModal } from '../components/HcHistorialPrintModal';
 import { HcObservacionesModal } from '../components/HcObservacionesModal';
 import { PacienteHcModal } from '../components/PacienteHcModal';
+import { OdontogramaPanel } from '../odontograma/OdontogramaPanel';
 import { PatientDataPanel } from '../components/PatientDataPanel';
 import { SavingOverlay } from '../components/SavingOverlay';
 import {
@@ -1559,7 +1560,14 @@ export default function EvolucionPage() {
           </HcAccordionSection>
           ) : null}
 
-          <div className="evolucion-workspace">
+          <div
+            className={
+              hcView === 'odontograma'
+                ? 'evolucion-workspace evolucion-workspace--odontograma'
+                : 'evolucion-workspace'
+            }
+          >
+            {hcView === 'odontograma' ? null : (
             <HcAccordionSection
               title="Evoluciones previas"
               subtitle={
@@ -1653,6 +1661,7 @@ export default function EvolucionPage() {
               ))}
               </ul>
             </HcAccordionSection>
+            )}
 
             <div className="evolucion-editor-stack">
               {hcView === 'odontograma' ? (
@@ -1662,9 +1671,11 @@ export default function EvolucionPage() {
                   icon="◉"
                   defaultOpen
                 >
-                  <p className="muted">
-                    Aquí irá el odontograma de la historia clínica.
-                  </p>
+                  <OdontogramaPanel
+                    documentoPaciente={documentoPaciente}
+                    documentoEmpresa={documentoEmpresa}
+                    pacienteNombre={tituloPaciente}
+                  />
                 </HcAccordionSection>
               ) : hcView === 'notas' ? (
                 <HcAccordionSection

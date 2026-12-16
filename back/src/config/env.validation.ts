@@ -24,6 +24,7 @@ export const envValidationSchema = Joi.object({
   FORMATOS_HC_PATH: Joi.string().required(),
   FIRMA_ENTIDAD_PATH: Joi.string().required(),
   DOCUMENTOS_PATH: Joi.string().required(),
+  FOTO_TRATAMIENTO_PATH: Joi.string().required(),
 
   // IHCE / RDACE: opcionales hasta portar persistencia RDA
   IHCE_SANDBOX_BASE_URL: Joi.string().allow('').optional(),

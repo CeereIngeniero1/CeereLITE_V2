@@ -257,6 +257,52 @@ export async function fetchPacienteAnexoArchivo(documento, id) {
 export { messageFromAxiosError };
 
 /** @param {string} documento */
+export async function fetchOdontogramaEstado(documento) {
+  const { data } = await api.get(
+    `/evolucion/paciente/${encodeURIComponent(documento)}/odontograma`,
+  );
+  return data;
+}
+
+/** @param {string} documento */
+export async function fetchOdontogramaHistorial(documento) {
+  const { data } = await api.get(
+    `/evolucion/paciente/${encodeURIComponent(documento)}/odontograma/historial`,
+  );
+  return data;
+}
+
+/** @param {string} documento @param {number} id */
+export async function fetchOdontogramaImagen(documento, id) {
+  const res = await api.get(
+    `/evolucion/paciente/${encodeURIComponent(documento)}/odontograma/${id}/imagen`,
+    { responseType: 'blob' },
+  );
+  const blob = res.data;
+  if (blob?.type && String(blob.type).includes('application/json')) {
+    let msg = 'No se pudo abrir el odontograma';
+    try {
+      const parsed = JSON.parse(await blob.text());
+      const raw = parsed.message ?? parsed.error;
+      if (raw) msg = Array.isArray(raw) ? raw.join(', ') : raw;
+    } catch {
+      /* el cuerpo no era JSON legible */
+    }
+    throw new Error(msg);
+  }
+  return blob;
+}
+
+/** @param {string} documento @param {FormData} body */
+export async function saveOdontograma(documento, body) {
+  const { data } = await api.post(
+    `/evolucion/paciente/${encodeURIComponent(documento)}/odontograma`,
+    body,
+  );
+  return data;
+}
+
+/** @param {string} documento */
 export async function fetchEvolucionesPaciente(documento) {
   const { data } = await api.get(
     `/evolucion/paciente/${encodeURIComponent(documento)}/evoluciones`,

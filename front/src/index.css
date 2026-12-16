@@ -1333,6 +1333,10 @@ button.hc-module-head:active:not(:disabled) {
   margin-top: 1rem;
 }
 
+.evolucion-workspace--odontograma {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (max-width: 960px) {
   .evolucion-workspace {
     grid-template-columns: 1fr;
