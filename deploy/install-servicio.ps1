@@ -290,7 +290,7 @@ try {
   Write-Host "  $ServiceFront -> http://localhost:$FrontPort/"
   Write-Host ""
   Write-Host "Recuerde:" -ForegroundColor Yellow
-  Write-Host "  1) Revisar back\.env (DB, JWT, CORS_ORIGIN=http://SERVIDOR:$FrontPort, API_PUBLIC_BASE_URL)."
+  Write-Host "  1) Revisar back\.env (DB, JWT, CORS_ORIGIN=http://localhost:$FrontPort,http://SERVIDOR:$FrontPort, API_PUBLIC_BASE_URL=http://SERVIDOR:$BackPort, COOKIE_SECURE=false en HTTP)."
   Write-Host "  2) Revisar front\.env (VITE_API_BASE_URL) y volver a build/reinstalar si cambia."
   Write-Host "  3) Abrir puertos $ApiPort y $FrontPort en el firewall si hay acceso de red."
   Write-Host "  4) Ejecutar back\sql\instalar-actualizar.sql en SQL Server de la clínica."

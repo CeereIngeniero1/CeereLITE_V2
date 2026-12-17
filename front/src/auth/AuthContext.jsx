@@ -49,24 +49,24 @@ export function AuthProvider({ children }) {
     const data = await api.login(username, password);
     clearStoredEmpresa();
     clearStoredHcDocumento();
+    /*
+      No marcar sesión solo con el JSON del login: la auth real son cookies.
+      Si el navegador no las guarda (Secure en HTTP, CORS/host distinto),
+      setUser “falso” → entra al menú → 401 → forceLogout → login otra vez.
+    */
     try {
       const me = await api.fetchMe();
       setUser(me);
-    } catch {
-      setUser({
-        username: data.username || username,
-        userLevel: data.userLevel,
-        documentoEntidad: data.documentoEntidad,
-        nombreUsuario: data.nombreUsuario,
-        primerNombre: '',
-        segundoNombre: '',
-        primerApellido: '',
-        segundoApellido: '',
-        email: '',
-        telefono: '',
-      });
+      return data;
+    } catch (e) {
+      setUser(null);
+      void api.logoutSession();
+      const err = new Error(
+        'Login OK pero la sesión no quedó en el navegador (cookies). En el cliente: API_PUBLIC_BASE_URL en http://, COOKIE_SECURE=false si hace falta, y CORS_ORIGIN igual a la URL del front.',
+      );
+      err.cause = e;
+      throw err;
     }
-    return data;
   }, []);
 
   const applyUser = useCallback((me) => {

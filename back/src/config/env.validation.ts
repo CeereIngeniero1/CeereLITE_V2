@@ -20,6 +20,8 @@ export const envValidationSchema = Joi.object({
   JWT_REFRESH_EXPIRES_IN: Joi.string().default('10h'),
   CORS_ORIGIN: Joi.string().required(),
   API_PUBLIC_BASE_URL: Joi.string().required(),
+  /** true|false. Si se omite: Secure solo con API https:// */
+  COOKIE_SECURE: Joi.string().valid('true', 'false', '1', '0', '').optional(),
   STATIC_IMAGES_PATH: Joi.string().required(),
   FORMATOS_HC_PATH: Joi.string().required(),
   FIRMA_ENTIDAD_PATH: Joi.string().required(),

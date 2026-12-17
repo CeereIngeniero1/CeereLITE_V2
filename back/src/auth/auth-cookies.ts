@@ -20,7 +20,26 @@ export function parseExpiresToSeconds(
   return fallback;
 }
 
+/**
+ * Cookies Secure solo tienen sentido en HTTPS.
+ * En clínicas (HTTP en LAN) Secure=true hace que el navegador ignore Set-Cookie:
+ * login “entra” un segundo y el interceptor te devuelve al login.
+ *
+ * Prioridad: COOKIE_SECURE=true|false → si no, según API_PUBLIC_BASE_URL → si no, NODE_ENV.
+ */
 export function cookieSecure(config: ConfigService): boolean {
+  const explicit = String(config.get<string>('COOKIE_SECURE') ?? '')
+    .trim()
+    .toLowerCase();
+  if (explicit === 'true' || explicit === '1') return true;
+  if (explicit === 'false' || explicit === '0') return false;
+
+  const api = String(config.get<string>('API_PUBLIC_BASE_URL') ?? '')
+    .trim()
+    .toLowerCase();
+  if (api.startsWith('https://')) return true;
+  if (api.startsWith('http://')) return false;
+
   return config.get<string>('NODE_ENV') === 'production';
 }
 

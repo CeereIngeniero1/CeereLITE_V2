@@ -31,8 +31,13 @@ async function bootstrap() {
     }),
   );
 
+  /* Varios origins separados por coma, ej. http://localhost:5173,http://192.168.1.149:5173 */
+  const corsOrigins = String(config.getOrThrow<string>('CORS_ORIGIN'))
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
   app.enableCors({
-    origin: config.getOrThrow<string>('CORS_ORIGIN'),
+    origin: corsOrigins.length <= 1 ? corsOrigins[0] : corsOrigins,
     credentials: true,
     exposedHeaders: ['Content-Disposition'],
   });
@@ -45,6 +50,7 @@ async function bootstrap() {
   });
 
   const port = config.get<number>('PORT') ?? 3001;
-  await app.listen(port);
+  /* 0.0.0.0: accesible por IP de LAN, no solo localhost */
+  await app.listen(port, '0.0.0.0');
 }
 void bootstrap();

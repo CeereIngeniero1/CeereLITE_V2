@@ -1,19 +1,21 @@
 import axios from 'axios';
 import {
-  API_ORIGIN,
-  API_V1,
+  getApiOrigin,
+  getApiV1,
   clearLegacyAuthTokens,
   clearStoredEmpresa,
   clearStoredHcDocumento,
 } from '../config.js';
 
 export const api = axios.create({
-  baseURL: API_V1,
+  baseURL: getApiV1(),
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 });
 
 api.interceptors.request.use((config) => {
+  /* Recalcular por si se abrió por localhost o por IP de LAN */
+  config.baseURL = getApiV1();
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     const headers = config.headers;
     if (headers && typeof headers.delete === 'function') {
@@ -56,7 +58,7 @@ function forceLogout() {
 
 async function refreshSession() {
   await axios.post(
-    `${API_V1}/auth/refresh`,
+    `${getApiV1()}/auth/refresh`,
     {},
     { withCredentials: true },
   );
@@ -199,7 +201,7 @@ export async function updateEntidad(documento, body) {
 }
 
 export async function fetchHealthDb() {
-  const { data } = await axios.get(`${API_ORIGIN}/health/db`, {
+  const { data } = await axios.get(`${getApiOrigin()}/health/db`, {
     withCredentials: true,
   });
   return data;
