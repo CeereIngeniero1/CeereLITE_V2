@@ -37,6 +37,18 @@
                PresupuestoProfesionalTratamiento, PresupuestoNro
   Odontograma: OdontogramaHistorial, OdontogramaFotoVigente
 
+  Scripts opcionales (misma carpeta back/sql/)
+  --------------------------------------------
+  limpiar-hc-t3-t9.sql
+    DROP trigger + función T3/T9 (si hubo pruebas previas).
+  trigger-hc-corregir-edad-fnac-t3-t9.sql
+    AFTER INSERT+UPDATE: al guardar/tocar formato (tipo 4), corrige T3/T9
+    en TODAS las HC formato del paciente; edad = fnac vs fecha de ESA evaluación.
+    (CeereSio “update” = INSERT; solo UPDATE no alcanza.)
+    Experimental; si CeereSio falla → limpiar-hc-t3-t9.sql
+  fix-hc-t3-t9-batch.sql
+    Mantenimiento opcional (CeereSio cerrado). Lite también puede corregir en Node.
+
   No van aquí (objetos nativos de Ceere; deben existir en la clínica)
   -------------------------------------------------------------------
   Login: Contraseña + Entidad

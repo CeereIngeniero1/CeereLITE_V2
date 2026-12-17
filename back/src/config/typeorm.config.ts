@@ -35,6 +35,10 @@ export function typeOrmFactory(config: ConfigService): TypeOrmModuleOptions {
       trustServerCertificate,
       ...(instanceName ? { instanceName } : {}),
     },
+    // ListaPaciente y vistas pesadas pueden superar el default de 15s (tedious)
+    extra: {
+      requestTimeout: 60000,
+    },
     autoLoadEntities: true,
     synchronize: false,
     logging: config.get('NODE_ENV') === 'development',

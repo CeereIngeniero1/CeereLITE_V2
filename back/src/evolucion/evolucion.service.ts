@@ -17,6 +17,7 @@ import { CreateObservacionDto } from './dto/create-observacion.dto';
 import { UpdateObservacionDto } from './dto/update-observacion.dto';
 import { UpdateEvaluacionDiagDto } from './dto/update-evaluacion-diag.dto';
 import { UpdatePacienteDemografiaDto } from './dto/update-paciente-demografia.dto';
+import { corregirT3T9EnPayload } from './hc-payload-tokens';
 import type {
   CatalogoPacienteItemDto,
   EvolucionSnapshotDto,
@@ -2241,6 +2242,15 @@ export class EvolucionService {
       throw new BadRequestException('idSexo es obligatorio');
     }
 
+    /* Formato HC (tipo 4): alinear T3/T9 con edad/fnac antes del INSERT (sin trigger BD). */
+    const diagnosticoEspecifico =
+      tipo === 4
+        ? corregirT3T9EnPayload(dto.diagnosticoEspecifico, {
+            edad: dto.edadPaciente,
+            fechaNacimiento: fechaNac,
+          })
+        : dto.diagnosticoEspecifico;
+
     const params = [
       tipo,
       dto.documentoPaciente.trim(),
@@ -2249,7 +2259,7 @@ export class EvolucionService {
       optionalIntFk(dto.idParentescoAcompanante),
       dto.telefonoAcompanante ?? '',
       dto.diagnosticoGeneral,
-      dto.diagnosticoEspecifico,
+      diagnosticoEspecifico,
       dto.direccionPaciente ?? '',
       optionalIntFk(dto.idCiudad),
       dto.telefonoDomicilio ?? '',
@@ -2343,10 +2353,32 @@ export class EvolucionService {
       params.push(new MssqlParameter(dto.diagnosticoGeneral, 'nvarchar'));
     }
     if (dto.diagnosticoEspecifico !== undefined) {
+      let diagnosticoEspecifico = dto.diagnosticoEspecifico;
+      if (
+        diagnosticoEspecifico.includes('|T3|') ||
+        diagnosticoEspecifico.includes('|T9|')
+      ) {
+        const meta = await this.dataSource.query<
+          { edad: number | null; fechaNacimiento: Date | null }[]
+        >(
+          `SELECT [Edad Entidad Evaluación Entidad] AS edad,
+                  [Fecha Nacimiento] AS fechaNacimiento
+           FROM [Evaluación Entidad]
+           WHERE [Id Evaluación Entidad] = @0`,
+          [idEvaluacion],
+        );
+        const row = meta[0];
+        diagnosticoEspecifico = corregirT3T9EnPayload(diagnosticoEspecifico, {
+          edad: row?.edad,
+          fechaNacimiento: row?.fechaNacimiento
+            ? new Date(row.fechaNacimiento)
+            : null,
+        });
+      }
       setParts.push(
         `[Diagnóstico Específico Evaluación Entidad] = @${params.length}`,
       );
-      params.push(new MssqlParameter(dto.diagnosticoEspecifico, 'nvarchar'));
+      params.push(new MssqlParameter(diagnosticoEspecifico, 'nvarchar'));
     }
     const idPlaceholder = `@${params.length}`;
     params.push(idEvaluacion);

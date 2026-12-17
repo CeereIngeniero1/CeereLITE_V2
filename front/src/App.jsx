@@ -9,6 +9,7 @@ import HomePage from './pages/HomePage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import FacturacionPage from './pages/FacturacionPage';
 import UsuariosPage from './pages/UsuariosPage';
+import CrearEntidadPage from './pages/CrearEntidadPage';
 import EvolucionPage from './pages/EvolucionPage';
 import AgendaPage from './pages/AgendaPage';
 import ProgramacionesPage from './pages/ProgramacionesPage';
@@ -58,6 +59,14 @@ export default function App() {
                 }
               />
               <Route path="/principal/usuarios" element={<UsuariosPage />} />
+              <Route
+                path="/principal/usuarios/nuevo"
+                element={<CrearEntidadPage />}
+              />
+              <Route
+                path="/principal/usuarios/editar/:documento"
+                element={<CrearEntidadPage />}
+              />
               <Route path="/principal/rda" element={<Navigate to="/principal/home" replace />} />
               <Route path="/principal/rda/*" element={<Navigate to="/principal/home" replace />} />
               <Route

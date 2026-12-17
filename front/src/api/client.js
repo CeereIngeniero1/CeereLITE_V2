@@ -158,8 +158,43 @@ export async function fetchCompanyDetail(docEmpresa) {
   return data;
 }
 
-export async function fetchUsers() {
-  const { data } = await api.get('/users');
+/**
+ * Listado paginado de pacientes.
+ * @param {{ q?: string, tipo?: string, estado?: string, page?: number, perPage?: number }} [params]
+ */
+export async function fetchUsers(params = {}) {
+  const { data } = await api.get('/users', {
+    params: {
+      q: params.q || undefined,
+      tipo: params.tipo || undefined,
+      estado: params.estado || undefined,
+      page: params.page ?? 1,
+      perPage: params.perPage ?? 10,
+    },
+  });
+  return data;
+}
+
+/** Alta de entidad/paciente (tablas Entidad* estilo CeereSio) */
+export async function createEntidad(body) {
+  const { data } = await api.post('/users/entidad', body);
+  return data;
+}
+
+/** @param {string} documento */
+export async function fetchEntidad(documento) {
+  const { data } = await api.get(
+    `/users/entidad/${encodeURIComponent(documento)}`,
+  );
+  return data;
+}
+
+/** @param {string} documento @param {Record<string, unknown>} body */
+export async function updateEntidad(documento, body) {
+  const { data } = await api.put(
+    `/users/entidad/${encodeURIComponent(documento)}`,
+    body,
+  );
   return data;
 }
 
